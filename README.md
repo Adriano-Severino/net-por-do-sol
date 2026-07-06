@@ -1,13 +1,15 @@
-# Meu Compilador - Por do sol
+# 🌐 Net por do Sol
 
-Este é o repositório do projeto "net-por-do-sol", framework web para a linguagem de programação "Por do Sol" uma linguagem de programação moderna escrita em português brasileiro.
+Este é o repositório do projeto `net-por-do-sol`, um framework para a construção de aplicações web com a linguagem de programação "Por do Sol".
 
-## 📖 Sobre a Linguagem
+## 📖 Sobre o Projeto
 
-Esta linguagem "por do sol" foi desenvolvida com foco acadêmico e educacional, visando democratizar o ensino de programação no Brasil através de uma sintaxe em português. No entanto, ela também é projetada para ser versátil o suficiente para desenvolvimento de aplicações desktop nativas com alta performance, graças à geração de código LLVM.
+O `net-por-do-sol` é inspirado na arquitetura e nos padrões do ASP.NET Core, trazendo conceitos como pipeline de middleware, injeção de dependência e controladores para o ecossistema da linguagem "Por do Sol". O objetivo é oferecer uma experiência de desenvolvimento web moderna e produtiva, mas com toda a sintaxe e ferramentas em português.
+
+Este framework é escrito na própria linguagem "Por do Sol" e é compilado para os alvos principais da linguagem: **bytecode próprio** e **LLVM**. Ele não depende da plataforma .NET para ser executado, embora a compatibilidade futura seja um objetivo a longo prazo.
 
 ### 🎯 Objetivo Principal
-
+Criar um framework web robusto e idiomático para a linguagem "Por do Sol", permitindo o desenvolvimento de APIs e aplicações web de forma similar ao .NET Core.
 
 
 ### 🚀 Recursos Principais
