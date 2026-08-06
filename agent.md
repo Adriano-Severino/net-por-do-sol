@@ -22,3 +22,5 @@ O framework está em desenvolvimento, com a estrutura de diretórios e as classe
 
 - **compilador-portugues:** Este projeto é um programa escrito em "Por do Sol". Ele é compilado pelo `compilador-portugues` como qualquer outro código da linguagem.
 - **sistema-padrao:** O `net-por-do-sol` utiliza intensivamente a biblioteca `sistema-padrao` para funcionalidades base, como coleções, I/O e manipulação de texto. Ele serve como um exemplo de alto nível do que pode ser construído sobre a biblioteca padrão.
+
+Para novas features ou refatorações, siga as boas práticas e padrões de projeto para obter performance, confiabilidade, rastreabilidade, manutenibilidade e escalabilidade. Isso facilitará a manutenção e a implementação de novas features, tornando a linguagem profissional e pronta para o mercado.
