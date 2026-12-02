@@ -1,0 +1,167 @@
+usando Sistema.Colecoes;
+usando Sistema.Texto;
+
+espaco Net.PorDoSol.Http
+{
+    // Representa uma requisição HTTP já interpretada.
+    // Crie instâncias com Requisicao.Analisar(bruto), onde `bruto` é o
+    // texto cru recebido do socket.
+    publico classe Requisicao
+    {
+        // Método HTTP em maiúsculas (ex.: "GET", "POST").
+        publico texto Metodo { obter; definir; }
+
+        // Caminho sem a query string (ex.: "/api/usuarios/1").
+        publico texto Caminho { obter; definir; }
+
+        // Caminho completo como veio na request line, incluindo query.
+        publico texto CaminhoCompleto { obter; definir; }
+
+        // Corpo da requisição (pode ser vazio).
+        publico texto Corpo { obter; definir; }
+
+        // Versão do protocolo (ex.: "HTTP/1.1").
+        publico texto VersaoHttp { obter; definir; }
+
+        // Parâmetros de query string (?chave=valor).
+        publico Dicionario<texto, texto> Consulta { obter; definir; }
+
+        // Cabeçalhos HTTP (chave -> valor, sem decodificação de MIME).
+        publico Dicionario<texto, texto> Cabecalhos { obter; definir; }
+
+        // Parâmetros extraídos pela rota (segmentos {nome}).
+        publico Dicionario<texto, texto> Parametros { obter; definir; }
+
+        publico Requisicao()
+        {
+            este.Metodo = "";
+            este.Caminho = "";
+            este.CaminhoCompleto = "";
+            este.Corpo = "";
+            este.VersaoHttp = "";
+            este.Consulta = novo Dicionario<texto, texto>();
+            este.Cabecalhos = novo Dicionario<texto, texto>();
+            este.Parametros = novo Dicionario<texto, texto>();
+        }
+
+        // Faz o parse de uma requisição HTTP crua.
+        // Limitação conhecida: o corpo é tudo que vier após o separador
+        // de headers; não há suporte a chunked transfer encoding.
+        publico estática Requisicao Analisar(texto bruto)
+        {
+            var req = novo Requisicao();
+
+            se (Texto.VazioOuNulo(bruto))
+            {
+                retorne req;
+            }
+
+            // Separa cabeçalhos do corpo pelo primeiro "\r\n\r\n"
+            // (com fallback para "\n\n").
+            var textoCabecalhos = bruto;
+            var indiceCorpo = Texto.IndiceDe(bruto, "\r\n\r\n");
+            var tamanhoSeparador = 4;
+
+            se (indiceCorpo < 0)
+            {
+                indiceCorpo = Texto.IndiceDe(bruto, "\n\n");
+                tamanhoSeparador = 2;
+            }
+
+            se (indiceCorpo >= 0)
+            {
+                textoCabecalhos = Texto.Subtexto(bruto, 0, indiceCorpo);
+                req.Corpo = Texto.Subtexto(bruto, indiceCorpo + tamanhoSeparador, -1);
+            }
+
+            var linhas = Texto.DividirLinhas(textoCabecalhos);
+
+            se (linhas.tamanho == 0)
+            {
+                retorne req;
+            }
+
+            // Linha de requisição: "METODO ALVO VERSAO"
+            var partes = Texto.DividirPalavras(linhas[0]);
+
+            se (partes.tamanho >= 1)
+            {
+                req.Metodo = Texto.ParaMaiusculas(partes[0]);
+            }
+
+            se (partes.tamanho >= 2)
+            {
+                req.CaminhoCompleto = partes[1];
+                Requisicao.SepararCaminhoEConsulta(req);
+            }
+
+            se (partes.tamanho >= 3)
+            {
+                req.VersaoHttp = partes[2];
+            }
+
+            // Linhas de cabeçalho: "Nome: valor"
+            inteiro i = 1;
+            enquanto (i < linhas.tamanho)
+            {
+                var linha = linhas[i];
+
+                se (!Texto.EstaVazia(linha))
+                {
+                    var doisPontos = Texto.IndiceDe(linha, ":");
+
+                    se (doisPontos > 0)
+                    {
+                        var nome = Texto.Subtexto(linha, 0, doisPontos);
+                        var valor = Texto.RemoverEspacos(Texto.Subtexto(linha, doisPontos + 1, -1));
+                        req.Cabecalhos.Adicionar(nome, valor);
+                    }
+                }
+
+                i = i + 1;
+            }
+
+            retorne req;
+        }
+
+        // Separa o alvo da requisição em caminho e query string.
+        privado estática vazio SepararCaminhoEConsulta(Requisicao req)
+        {
+            var alvo = req.CaminhoCompleto;
+            var idx = Texto.IndiceDe(alvo, "?");
+
+            se (idx < 0)
+            {
+                req.Caminho = alvo;
+                retorne;
+            }
+
+            req.Caminho = Texto.Subtexto(alvo, 0, idx);
+            var consulta = Texto.Subtexto(alvo, idx + 1, -1);
+
+            var pares = Texto.Dividir(consulta, "&");
+            inteiro i = 0;
+
+            enquanto (i < pares.tamanho)
+            {
+                var par = pares[i];
+                var eq = Texto.IndiceDe(par, "=");
+
+                se (eq >= 0)
+                {
+                    var chave = Texto.Subtexto(par, 0, eq);
+                    var valor = Texto.Subtexto(par, eq + 1, -1);
+                    req.Consulta.Adicionar(chave, valor);
+                }
+                senão
+                {
+                    req.Consulta.Adicionar(par, "");
+                }
+
+                i = i + 1;
+            }
+        }
+    }
+}
+</content>
+</invoke>" type="string"<|sep|>

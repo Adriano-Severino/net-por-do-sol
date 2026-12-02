@@ -1,0 +1,106 @@
+usando Sistema.Texto;
+
+espaco Net.PorDoSol.Http
+{
+    // Representa uma resposta HTTP.
+    // Use os métodos estáticos De* para criar respostas comuns.
+    publico classe Resposta
+    {
+        publico inteiro CodigoStatus { obter; definir; }
+        publico texto TipoConteudo { obter; definir; }
+        publico texto Conteudo { obter; definir; }
+
+        // Cabeçalhos extras já formatados ("Nome: valor\r\n"), úteis para
+        // Location em redirects etc. Vazio por padrão.
+        publico texto CabecalhosExtras { obter; definir; }
+
+        publico Resposta()
+        {
+            este.CodigoStatus = 200;
+            este.TipoConteudo = "text/plain; charset=utf-8";
+            este.Conteudo = "";
+            este.CabecalhosExtras = "";
+        }
+
+        publico estática Resposta Criar(inteiro codigoStatus, texto conteudo, texto tipoConteudo)
+        {
+            var r = novo Resposta();
+            r.CodigoStatus = codigoStatus;
+            r.Conteudo = conteudo;
+            r.TipoConteudo = tipoConteudo;
+            retorne r;
+        }
+
+        publico estática Resposta DeTexto(texto conteudo)
+        {
+            retorne Resposta.Criar(200, conteudo, "text/plain; charset=utf-8");
+        }
+
+        publico estática Resposta DeJson(texto json)
+        {
+            retorne Resposta.Criar(200, json, "application/json; charset=utf-8");
+        }
+
+        publico estática Resposta DeHtml(texto html)
+        {
+            retorne Resposta.Criar(200, html, "text/html; charset=utf-8");
+        }
+
+        publico estática Resposta Erro(inteiro codigoStatus, texto mensagem)
+        {
+            retorne Resposta.Criar(codigoStatus, mensagem, "text/plain; charset=utf-8");
+        }
+
+        publico estática Resposta Redirecionar(texto url)
+        {
+            var r = Resposta.Criar(302, "", "text/plain; charset=utf-8");
+            r.CabecalhosExtras = $"Location: {url}\r\n";
+            retorne r;
+        }
+
+        // Serializa a resposta no formato HTTP/1.1 cru para envio
+        // pelo socket.
+        publico texto ParaTexto()
+        {
+            var sb = novo ConstrutorTexto();
+
+            sb.Anexar($"HTTP/1.1 {this.CodigoStatus} {Resposta.MotivoStatus(this.CodigoStatus)}\r\n");
+
+            se (!Texto.EstaVazia(este.CabecalhosExtras))
+            {
+                sb.Anexar(este.CabecalhosExtras);
+            }
+
+            sb.Anexar($"Content-Type: {this.TipoConteudo}\r\n");
+            sb.Anexar($"Content-Length: {Texto.Tamanho(this.Conteudo)}\r\n");
+            sb.Anexar("Connection: close\r\n\r\n");
+            sb.Anexar(this.Conteudo);
+
+            retorne sb.ParaTexto();
+        }
+
+        privado estática texto MotivoStatus(inteiro codigo)
+        {
+            se (codigo == 200) { retorne "OK"; }
+            se (codigo == 201) { retorne "Created"; }
+            se (codigo == 202) { retorne "Accepted"; }
+            se (codigo == 204) { retorne "No Content"; }
+            se (codigo == 301) { retorne "Moved Permanently"; }
+            se (codigo == 302) { retorne "Found"; }
+            se (codigo == 304) { retorne "Not Modified"; }
+            se (codigo == 400) { retorne "Bad Request"; }
+            se (codigo == 401) { retorne "Unauthorized"; }
+            se (codigo == 403) { retorne "Forbidden"; }
+            se (codigo == 404) { retorne "Not Found"; }
+            se (codigo == 405) { retorne "Method Not Allowed"; }
+            se (codigo == 409) { retorne "Conflict"; }
+            se (codigo == 422) { retorne "Unprocessable Entity"; }
+            se (codigo == 500) { retorne "Internal Server Error"; }
+            se (codigo == 501) { retorne "Not Implemented"; }
+            se (codigo == 503) { retorne "Service Unavailable"; }
+            retorne "Status";
+        }
+    }
+}
+</content>
+</invoke>" type="string"<|sep|>

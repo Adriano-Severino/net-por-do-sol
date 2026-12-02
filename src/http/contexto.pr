@@ -1,0 +1,56 @@
+usando Sistema.Colecoes;
+usando Net.PorDoSol.Dependencias;
+usando Net.PorDoSol.Nucleo;
+
+espaco Net.PorDoSol.Http
+{
+    // Contexto de uma requisição HTTP em processamento.
+    // Carrega requisição, resposta, serviços e o estado do pipeline
+    // de middleware.
+    publico classe ContextoHttp
+    {
+        publico Requisicao Requisicao { obter; definir; }
+        publico Resposta Resposta { obter; definir; }
+        publico Container Servicos { obter; definir; }
+        publico Dicionario<texto, objeto> Itens { obter; definir; }
+
+        // Endpoint que será executado ao final do pipeline.
+        publico IAcao AcaoAtual { obter; definir; }
+
+        // Pipeline de middleware e posição atual.
+        publico IMiddleware[] Middlewares { obter; definir; }
+        publico inteiro IndiceMiddleware { obter; definir; }
+
+        publico ContextoHttp()
+        {
+            este.Requisicao = novo Requisicao();
+            este.Resposta = nova Resposta();
+            este.Servicos = novo Container();
+            este.Itens = novo Dicionario<texto, objeto>();
+            este.AcaoAtual = nulo;
+            este.Middlewares = novo IMiddleware[0];
+            este.IndiceMiddleware = 0;
+        }
+
+        // Avança o pipeline: executa o próximo middleware ou, se não
+        // houver mais, o endpoint da rota.
+        // Middlewares devem chamar contexto.Proximo() para continuar
+        // a cadeia; se não chamarem, a requisição termina ali.
+        publico vazio Proximo()
+        {
+            se (this.IndiceMiddleware < this.Middlewares.tamanho)
+            {
+                var middleware = this.Middlewares[this.IndiceMiddleware];
+                this.IndiceMiddleware = this.IndiceMiddleware + 1;
+                middleware.Processar(this);
+            }
+            senão
+            {
+                se (this.AcaoAtual != nulo)
+                {
+                    this.AcaoAtual.Executar(this);
+                }
+            }
+        }
+    }
+}

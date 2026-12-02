@@ -1,0 +1,91 @@
+usando Sistema.Colecoes;
+usando Sistema.Texto;
+usando Net.PorDoSol.Http;
+
+espaco Net.PorDoSol.Nucleo
+{
+    // Métodos HTTP suportados pelo roteador.
+    enumeração MetodoHttp
+    {
+        Get, Post, Put, Delete, Patch, Head, Options, Desconhecido
+    }
+
+    // Contrato de um endpoint: qualquer objeto que saiba executar uma
+    // requisição HTTP (controladores, handlers mínimos etc.).
+    publico interface IAcao
+    {
+        publico vazio Executar(ContextoHttp contexto);
+    }
+
+    // Uma rota estática: método HTTP + padrão de caminho + ação.
+    // O padrão aceita segmentos nomeados no formato {nome}, por exemplo
+    // "/api/usuarios/{id}".
+    publico classe Rota
+    {
+        publico MetodoHttp Metodo { obter; definir; }
+        publico texto Padrao { obter; definir; }
+        publico IAcao Acao { obter; definir; }
+
+        publico Rota(MetodoHttp metodo, texto padrao, IAcao acao)
+        {
+            este.Metodo = metodo;
+            este.Padrao = padrao;
+            este.Acao = acao;
+        }
+
+        // Verifica se o caminho corresponde ao padrão da rota.
+        // Em caso de correspondência, preenche `parametros` com os valores
+        // dos segmentos nomeados. Retorna falso caso contrário.
+        publico booleano Corresponder(texto caminho, Dicionario<texto, texto> parametros)
+        {
+            var segmentosRota = Texto.Dividir(this.Padrao, "/");
+            var segmentosCaminho = Texto.Dividir(caminho, "/");
+
+            se (segmentosRota.tamanho != segmentosCaminho.tamanho)
+            {
+                retorne falso;
+            }
+
+            inteiro i = 0;
+            enquanto (i < segmentosRota.tamanho)
+            {
+                var segRota = segmentosRota[i];
+                var segCaminho = segmentosCaminho[i];
+
+                se (Texto.Tamanho(segRota) > 2
+                    && Texto.ComecaCom(segRota, "{")
+                    && Texto.TerminaCom(segRota, "}"))
+                {
+                    var nome = Texto.Subtexto(segRota, 1, Texto.Tamanho(segRota) - 2);
+                    parametros.Adicionar(nome, segCaminho);
+                }
+                senão se (segRota != segCaminho)
+                {
+                    retorne falso;
+                }
+
+                i = i + 1;
+            }
+
+            retorne verdadeiro;
+        }
+
+        // Converte o método HTTP textual da requisição para o enum.
+        publico estática MetodoHttp MetodoDeTexto(texto metodo)
+        {
+            var m = Texto.ParaMaiusculas(Texto.RemoverEspacos(metodo));
+
+            se (m == "GET") { retorne MetodoHttp.Get; }
+            se (m == "POST") { retorne MetodoHttp.Post; }
+            se (m == "PUT") { retorne MetodoHttp.Put; }
+            se (m == "DELETE") { retorne MetodoHttp.Delete; }
+            se (m == "PATCH") { retorne MetodoHttp.Patch; }
+            se (m == "HEAD") { retorne MetodoHttp.Head; }
+            se (m == "OPTIONS") { retorne MetodoHttp.Options; }
+
+            retorne MetodoHttp.Desconhecido;
+        }
+    }
+}
+</content>
+</invoke>" type="string"<|sep|>
